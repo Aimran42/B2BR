@@ -200,6 +200,9 @@ Configured custom policies in `/etc/sudoers` to log inputs and enforce security 
 * 🌐 **WordPress & Web Hosting**: Configured additional services (web server, database, PHP) and integrated media assets properly during the bonus tasks.
 * 👥 **Peer Evaluation Readiness**: Practiced explaining partitioning, password policy mechanics, and command execution flow during peer defenses.
 
+<p>
+  <img src="./succes.png" width="525" alt="GNU GRUB Boot Menu">
+</p>
 ---
 
 ## 📚 Resources & References
