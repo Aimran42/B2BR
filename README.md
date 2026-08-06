@@ -1,90 +1,211 @@
+# Born2beroot (B2BR)
 
-*This project has been created as part of the 42 curriculum by momahdam
+<div align="center">
 
- 1. Description :
+![Debian Shield](https://img.shields.io/badge/OS-Debian%2012%20(Bookworm)-A81D24?style=for-the-badge&logo=debian&logoColor=white)
+![Security-Hardened](https://img.shields.io/badge/Security-Hardened-00599C?style=for-the-badge&logo=linux&logoColor=white)
+![VirtualBox](https://img.shields.io/badge/Virtualization-VirtualBox-183A61?style=for-the-badge&logo=virtualbox&logoColor=white)
+![Status](https://img.shields.io/badge/Status-Completed%20%2B%20Bonus-success?style=for-the-badge)
+
+<p align="center">
+  <b>A security-focused System Administration project introducing virtualization, root privilege management, partition encryption, firewall configuration, and server hardening.</b>
+</p>
+
+</div>
+
+---
+
+## 📋 Table of Contents
+- [Project Overview & Goals](#-project-overview--goals)
+- [Distribution Choice: Debian vs. Rocky Linux](#-distribution-choice-debian-vs-rocky-linux)
+- [System Architecture & Specifications](#-system-architecture--specifications)
+- [Step-by-Step Implementation](#-step-by-step-implementation)
+  - [1. Package Installation](#1-package-installation)
+  - [2. System & SSH Hardening](#2-system--ssh-hardening)
+  - [3. Firewall Setup (UFW)](#3-firewall-setup-ufw)
+- [Security Concepts Deep Dive](#-security-concepts-deep-dive)
+  - [AppArmor vs. SELinux](#apparmor-vs-selinux)
+  - [UFW vs. Firewalld](#ufw-vs-firewalld)
+- [Troubleshooting & Key Learnings](#-troubleshooting--key-learnings)
+- [Resources & References](#-resources--references)
+
+---
+
+## 📌 Project Overview & Goals
+
+**Born2beroot** is a foundational DevOps and System Administration project. The primary objective is to build and configure a highly secure server environment inside a Virtual Machine (VM) without using a Graphical User Interface (GUI).
+
+### Core Requirements:
+* 🔒 **Encrypted LVM Partitions**: Secure storage setup using Linux Unified Key Setup (`LUKS`) and Logical Volume Manager (`LVM`).
+* 🔑 **Strict Sudo Configuration**: Granular access control, session limits, and custom security logs.
+* 🛡️ **Network Hardening**: Dedicated non-standard SSH port (`Port 4242`), root SSH login disabled.
+* 🧱 **Firewall Protection**: Strict active rules using `UFW` to block unauthorized network access.
+* 📜 **Monitoring Script**: A custom cron job broadcast script providing system diagnostics every 10 minutes.
+
+---
+
+## 🐧 Distribution Choice: Debian vs. Rocky Linux
 
 
-Born to be root is an introduction to system adminstration and security, it 's
-a linux based sys tool where you have to choose wether to work using one of these two linux distrubitions :
-Debian or Rockey. 
-I used Debian because it is close to ubuntu wich I usally work with, another reason is that it is easy to 
-setup and configure.
+<p align="center">
+  <img src="./Tux.png" width="120" alt="UFW">
+
+    The subject allows choosing between Debian and Rocky Linux. I selected Debian for this deployment.
+
+</p>
+
+<table align="center" width="100%">
+  <thead>
+    <tr>
+      <th>Feature / Metric</th>
+      <th width="40%">Debian</th>
+      <th width="40%">Rocky Linux</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><b>Ecosystem / Base</b></td>
+      <td>Independent (APT package management)</td>
+      <td>RHEL Downstream (DNF / YUM package management)</td>
+    </tr>
+    <tr>
+      <td><b>Default Security Engine</b></td>
+      <td><b>AppArmor</b> (Path-based access control)</td>
+      <td><b>SELinux</b> (Label/Context-based access control)</td>
+    </tr>
+    <tr>
+      <td><b>Firewall Engine</b></td>
+      <td><b>UFW</b> (Uncomplicated Firewall)</td>
+      <td><b>firewalld</b> (Zone-based dynamic firewall)</td>
+    </tr>
+    <tr>
+      <td><b>Ease of Use & Stability</b></td>
+      <td>High stability, vast documentation, lightweight</td>
+      <td>Enterprise-grade, stricter enterprise defaults</td>
+    </tr>
+  </tbody>
+</table>
+
+<p align="center">
+  <img src="./Debian-OpenLogo.svg" width="120" alt="Debian Logo">
+</p>
+
+### Key Reasons for Choosing Debian:
+1. **Familiarity**: Uses `apt`, making it continuous and natural for developers with Ubuntu experience.
+2. **Proven Stability**: Highly reliable, long-term support release cycle perfect for server environments.
+3. **AppArmor Support**: Built-in support for AppArmor provides straight-forward Mandatory Access Control (MAC) configuration out of the box.
+
+---
+
+## 💻 System Architecture & Specifications
+```
++-----------------------------------------------------------------------+
+|                            VIRTUAL MACHINE                            |
+|  +-----------------------------------------------------------------+  |
+|  |                        Debian 12 Server                         |  |
+|  |  +-------------------+   +------------------+   +------------+  |  |
+|  |  |     AppArmor      |   |    UFW Firewall  |   |  Sudoers   |  |  |
+|  |  +-------------------+   +------------------+   +------------+  |  |
+|  |  +-----------------------------------------------------------+  |  |
+|  |  |                 Encrypted LVM Partitions                  |  |  |
+|  |  |                     (LUKS Encryption)                     |  |  |
+|  |  +-----------------------------------------------------------+  |  |
+|  +-----------------------------------------------------------------+  |
++-----------------------------------------------------------------------+
+```
+
+## 🛠️ Step-by-Step Configuration
 
 
-2. Instructions 
+<p align="center">
+  <img src="./GNU_GRUB.webp" width="750" alt="GNU GRUB Boot Menu">
+</p>
+
+### 1. Package Management
+First, sync repositories and install fundamental software packages:
+
+```bash
+# Update local repositories & upgrade installed packages
+sudo apt update && sudo apt upgrade -y
+
+# Install key services
+sudo apt install -y sudo openssh-server ufw
+
+```
+### 2. SSH Configuration & Hardening
+
+Edit `/etc/ssh/sshd_config` to customize and secure SSH:
+
+```bash
+# Edit configuration file
+sudo nano /etc/ssh/sshd_config
+
+# Set non-standard port & disable root login
+Port 4242
+PermitRootLogin no
+```
 
 
-First thing I have installed was sudo and then ssh, after that I installed ufw firewall
-all these packages were mostly from apt.
 
-Second thing I did is configration files like sshd and sudoers and all that stuufs 
-to make sure everything works corectly 
- 
+### Firewall (UFW) Rules
 
-3.  Resources
+Enable ufw and configure port restrictions:
+```bash
+# Enable UFW
+sudo ufw enable
 
+# Set standard traffic policies
+sudo ufw default deny incoming
+sudo ufw default allow outgoing
 
-At my first time setuping the Virtual machine, I watched a video on youtube showing
-step by step how to setup b2br (bonus part), Unfortunatly my Vm was aborted soo many times  :( :( 
-but I learned a lot from that, like shutdown the machine 
-before the lockscreen and other lessons.
-right after the setup, I used a guide on google :https://noreply.gitbook.io/born2beroot 
-and in the bonus part I watched another video about word press and how to include resources like 
-images etc ....
-and little help from friends (aka peer learning) to understand every
-theory stuffs and how the defense gonna be like (they tested me before pushing)
+# Allow custom SSH port
+sudo ufw allow 4242/tcp
 
-# Additional
+# Check active configuration
+sudo ufw status verbose
+```
 
-4. Description
+### 4. Sudo Policy & Password Security
 
--What 's the goal of b2b?
-B2broot is a security-focused project designed to manage root privileges and automate system administration tasks.
-It was developed using Debian, known for its stability, security, and broad compatibility with various tools.
-so you have the all the previlages to learn sys adminstration.
+Configured custom policies in `/etc/sudoers` to log inputs and enforce security rules, combined with password requirements in `/etc/pam.d/common-password` and `/etc/login.defs`.
 
--What is Debian and Why use it??
+---
 
-We chose Debian for its proven stability and 
-robust community support, making it ideal for long-term usage
-in production environments. Debian's package management system (APT) provides access to a large repository of software.
-which ensures flexibility in choosing tools for the project, and for the following reasons :
+## 🔐 Security Concepts Deep Dive
 
-#DEBIAN OR ROCKY LINUX
+### AppArmor vs. SELinux
 
-Based on the requirements provided in the subject, Debian is highly recommended "Born to be Root" project. Here's why:
+```
++--------------------------------------------------------------------+
+|                   Mandatory Access Control (MAC)                    |
++----------------------------------+---------------------------------+
+|             AppArmor             |             SELinux             |
++----------------------------------+---------------------------------+
+| • Path-based rule definitions    | • Label/Context-based rules     |
+| • Focuses on binary applications | • Applies to system-wide objects|
+| • Human-readable profiles        | • High granularity & complexity |
+| • Default on Debian & Ubuntu     | • Default on RHEL & Rocky Linux |
++----------------------------------+---------------------------------+
+```
+### UFW vs. Firewalld
 
-1- Stability and Ease of Use: Debian is known for its stability and reliability, making it an excellent choice for a server environment. It has a well-established release cycle and extensive documentation, making it suitable for both beginners and experienced users.
+* **UFW (Uncomplicated Firewall)**: Designed for easy command-line configuration as a user-friendly frontend for `iptables`. Ideal for Debian/Ubuntu environments.
+* **Firewalld**: Uses dynamic management with zones and dynamic rule updates without breaking existing socket connections. Common on Red Hat systems.
 
-2- Strong Community Support: Debian has a large and active community with a wealth of resources available online. This support network can be invaluable, especially for those new to system administration.
+---
 
-3- Suitability for System Administration: The project specifically mentions that Debian is highly recommended for newcomers to system administration. Debian's user-friendly package management system (apt) and comprehensive documentation make it well-suited for learning and implementing the required tasks.
+## 💡 Lessons Learned & Troubleshooting
 
-4- Security Features: Debian comes with robust security features, including SELinux, which must be running at startup and configured according to the project's needs. Additionally, AppArmor must be running at startup for Debian, further enhancing security.
+* 🛑 **Aborted VM Workaround**: Resolved frequent VM abort issues by executing clean shutdowns (`sudo shutdown -h now`) instead of forcing VirtualBox windows to close or triggering host lockscreens.
+* 🌐 **WordPress & Web Hosting**: Configured additional services (web server, database, PHP) and integrated media assets properly during the bonus tasks.
+* 👥 **Peer Evaluation Readiness**: Practiced explaining partitioning, password policy mechanics, and command execution flow during peer defenses.
 
-5- Compatibility with Project Requirements: Debian aligns well with the project's requirements, including setting up encrypted partitions using LVM, implementing a strong password policy, configuring sudo, setting up SSH with restricted access, and configuring the firewall using UFW.
+<p>
+  <img src="./succes.png" width="525" alt="GNU GRUB Boot Menu">
+</p>
+---
 
-6- Bonus Part Consideration: If you decide to pursue the bonus part of the project, Debian provides a stable platform for setting up additional services such as WordPress or a custom service of your choice.
+## 📚 Resources & References
 
-7- The latest version now that im writing this guide is Debian 12.5. Go to this link to download Debian image - https://www.debian.org/download.
-#AppArmor vs SELinux
-
-SELinux (Security-Enhanced Linux):
-SELinux enforces security policies through Mandatory Access Control (MAC), 
-where it defines strict access controls for every resource (files, processes, ports, etc.). 
-Policies are based on labels (contexts) that define which process can access which resource under what conditions.
-
-AppArmor (Application Armor):
-AppArmor also uses Mandatory Access Control (MAC) but is more focused on defining access policies for individual applications.
-It applies security policies to programs rather than general system-wide objects, and 
-policies are specified by paths to executable files.
-
-#UFW  vs Firewall 
- UFW (Uncomplicated Firewall) is a user-friendly front-end for iptables, designed for
- ease of use and quick configuration, primarily aimed at beginner to intermediate 
- users, typically on Ubuntu and Debian systems. firewalld, on the other hand, is a more 
-dynamic and flexible firewall management tool, using zones and services to define 
-network access, and is commonly used in Red Hat-based distributions like RHEL and CentOS. While UFW offers
- simplicity with predefined rules, firewalld provides more advanced features, such
- as runtime 
-changes and better zone-based management, appealing to those requiring finer control.
+* 🌐 **Debian Download**: [https://www.debian.org/download](https://www.debian.org/download)
+* 📖 **Born2beroot Guide**: [https://noreply.gitbook.io/born2beroot](https://noreply.gitbook.io/born2beroot)
